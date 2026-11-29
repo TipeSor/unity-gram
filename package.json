@@ -1,0 +1,21 @@
+{
+  "name": "com.tipe.unity-gram",
+  "displayName": "Gram Editor",
+  "description": "Gram Editor integration for unity",
+  "version": "0.1.0",
+  "author": {
+     "name": "Tipe",
+     "email": "tipesor@gmail.com",
+     "url": "https://github.com/tipesor"
+  },
+  "license": "MIT",
+  "keywords": [
+      "gram",
+      "unity",
+      "editor",
+      "ide"
+  ],
+  "dependencies": {
+    "com.unity.ide.visualstudio": "2.0.20"
+  }
+}
