@@ -6,15 +6,20 @@ using System.Linq;
 using System.Text;
 using Microsoft.Unity.VisualStudio.Editor;
 using Unity.CodeEditor;
-using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
+
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace UnityGram
 {
     public partial class GramExternalCodeEditor : IExternalCodeEditor
     {
+#if UNITY_6000_5_OR_NEWER
         [NoAutoStaticsCleanup]
+#endif
         static readonly ILogger Logger = GramLogger.Create();
 
         [InitializeOnLoadMethod]
