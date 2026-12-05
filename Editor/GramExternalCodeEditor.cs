@@ -23,8 +23,8 @@ namespace UnityGram
             CodeEditor.Register(new GramExternalCodeEditor());
         }
 
-        string ExecPath;
-        string ProjectPath;
+        string execPath;
+        string projectPath;
         IGenerator generator;
 
         static IGenerator CreateSdkStyleGeneration()
@@ -34,12 +34,12 @@ namespace UnityGram
             return (IGenerator)Activator.CreateInstance(type);
         }
 
-        #region IExternalCodeEditor Impl 
+        #region IExternalCodeEditor Impl
 
         void IExternalCodeEditor.Initialize(string editorInstallationPath)
         {
-            ExecPath = editorInstallationPath;
-            ProjectPath = Directory.GetParent(Application.dataPath).FullName;
+            execPath = editorInstallationPath;
+            projectPath = Directory.GetParent(Application.dataPath).FullName;
 
             generator = CreateSdkStyleGeneration();
         }
@@ -69,7 +69,7 @@ namespace UnityGram
             AddSettingsIfNeeded();
             generator.Sync();
 
-            var args = new StringBuilder($"\"{ProjectPath}\" ");
+            var args = new StringBuilder($"\"{projectPath}\" ");
 
             if (!string.IsNullOrEmpty(filePath))
             {
@@ -86,7 +86,7 @@ namespace UnityGram
             {
                 var startInfo = new ProcessStartInfo
                 {
-                    FileName = ExecPath,
+                    FileName = execPath,
                     Arguments = args.ToString(),
                     UseShellExecute = false,
                     CreateNoWindow = true,
@@ -104,6 +104,7 @@ namespace UnityGram
                 return false;
             }
         }
+
         #endregion
 
         #region Discovery
@@ -153,7 +154,7 @@ namespace UnityGram
 
         #endregion
 
-        #region Settings 
+        #region Settings
 
         public void AddSettingsIfNeeded()
         {

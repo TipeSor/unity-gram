@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace UnityGram
 {
-    public class GramLogger
+    internal class GramLogger
     {
         public static ILogger Create([CallerFilePath] string filePath = null)
         {
@@ -23,20 +23,20 @@ namespace UnityGram
 
         private class LogHandler : ILogHandler
         {
-            private readonly ILogHandler m_LogHandler;
-            private readonly string m_Tag;
+            private readonly ILogHandler logHandler;
+            private readonly string tag;
 
             public LogHandler(string tag, ILogHandler logHandler = null)
             {
-                m_Tag = tag;
-                m_LogHandler = logHandler;
+                this.tag = tag;
+                this.logHandler = logHandler;
             }
 
             public void LogException(Exception exception, UnityEngine.Object context)
-                => m_LogHandler?.LogException(exception, context);
+                => logHandler?.LogException(exception, context);
 
             public void LogFormat(LogType logType, UnityEngine.Object context, string format, params object[] args)
-                => m_LogHandler?.LogFormat(logType, context, $"[{m_Tag}] {format}", args);
+                => logHandler?.LogFormat(logType, context, $"[{tag}] {format}", args);
         }
     }
 }

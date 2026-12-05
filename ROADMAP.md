@@ -1,11 +1,11 @@
 # Initial
-- [ ] Discovery of Gram installations
-- [ ] Register as Unity external tools
-- [ ] Support C# sln/csproj generation
+
+- [x] Discovery of Gram installations
+- [x] Register as Unity external tools
+- [x] Support C# sln/csproj generation
 
 # Discovery
 
 - [ ] Mac
-
-
-- [ ]
+- [ ] Windows
+- [ ] Linux
