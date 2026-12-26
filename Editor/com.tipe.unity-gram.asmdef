@@ -1,9 +1,7 @@
 {
     "name": "com.tipe.unity-gram",
     "rootNamespace": "UnityGram",
-    "references": [
-        "GUID:b93f844d45cfcc44fa2b0eed5c9ec6bb"
-    ],
+    "references": [],
     "includePlatforms": [ "Editor" ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

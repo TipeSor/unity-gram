@@ -2,7 +2,9 @@
   "name": "com.tipe.unity-gram",
   "displayName": "Gram Editor",
   "description": "Gram Editor integration for unity",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "unity": "7000.0",
+  "unityRelease": "0b2",
   "author": {
      "name": "Tipe",
      "email": "tipesor@gmail.com",
@@ -14,8 +16,5 @@
       "unity",
       "editor",
       "ide"
-  ],
-  "dependencies": {
-    "com.unity.ide.visualstudio": "2.0.20"
-  }
+  ]
 }

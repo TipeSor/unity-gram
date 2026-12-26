@@ -4,22 +4,16 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Microsoft.Unity.VisualStudio.Editor;
 using Unity.CodeEditor;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
-
-#if UNITY_6000_5_OR_NEWER
-using Unity.Scripting.LifecycleManagement;
-#endif
 
 namespace UnityGram
 {
     public partial class GramExternalCodeEditor : IExternalCodeEditor
     {
-#if UNITY_6000_5_OR_NEWER
         [NoAutoStaticsCleanup]
-#endif
         static readonly ILogger Logger = GramLogger.Create();
 
         [InitializeOnLoadMethod]
@@ -30,13 +24,14 @@ namespace UnityGram
 
         string execPath;
         string projectPath;
-        IGenerator generator;
-
-        static IGenerator CreateSdkStyleGeneration()
+        static bool IsSupportedFile(string filePath)
         {
-            var assembly = typeof(IGenerator).Assembly;
-            var type = assembly.GetType("Microsoft.Unity.VisualStudio.Editor.SdkStyleProjectGeneration");
-            return (IGenerator)Activator.CreateInstance(type);
+            var extension = Path.GetExtension(filePath).TrimStart('.');
+            return extension.Equals("dll", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals("asmdef", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals("additionalfile", StringComparison.OrdinalIgnoreCase)
+                || EditorSettings.projectGenerationBuiltinExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase)
+                || EditorSettings.projectGenerationUserExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
         }
 
         #region IExternalCodeEditor Impl
@@ -45,34 +40,29 @@ namespace UnityGram
         {
             execPath = editorInstallationPath;
             projectPath = Directory.GetParent(Application.dataPath).FullName;
-
-            generator = CreateSdkStyleGeneration();
         }
 
         void IExternalCodeEditor.SyncAll()
         {
             AddSettingsIfNeeded();
-            generator.Sync();
         }
 
         void IExternalCodeEditor.SyncIfNeeded(string[] addedFiles, string[] deletedFiles, string[] movedFiles, string[] movedFromFiles, string[] importedFiles)
         {
             AddSettingsIfNeeded();
-            generator.SyncIfNeeded(addedFiles.Union(deletedFiles).Union(movedFiles).Union(movedFromFiles), importedFiles);
         }
 
         CodeEditor.Installation[] IExternalCodeEditor.Installations => GetInstallations();
 
         bool IExternalCodeEditor.OpenProject(string filePath, int line, int column)
         {
-            if (!string.IsNullOrEmpty(filePath) && !generator.IsSupportedFile(filePath))
+            if (!string.IsNullOrEmpty(filePath) && !IsSupportedFile(filePath))
             {
-                Logger.Log($"File '{filePath}' is not supported by the generator.");
+                Logger.Log($"File '{filePath}' is not supported.");
                 return false;
             }
 
             AddSettingsIfNeeded();
-            generator.Sync();
 
             var args = new StringBuilder($"\"{projectPath}\" ");
 
@@ -116,10 +106,10 @@ namespace UnityGram
 
         CodeEditor.Installation[] GetInstallations()
         {
-            List<CodeEditor.Installation> results = new();
+            List<CodeEditor.Installation> results = [];
 
-            string[] paths = new string[]
-            {
+            string[] paths =
+            [
                 // [Linux]
                 "/usr/bin/gram",
                 Path.Combine(Paths.Home, ".local", "bin", "gram"),
@@ -129,7 +119,7 @@ namespace UnityGram
                 Path.Combine(Paths.ProgramFilesX86, "Gram", "bin", "Gram.exe"),
                 Path.Combine(Paths.LocalAppData, "Programs", "Gram", "Gram.exe"), // common for user-level installs
                 Path.Combine(Paths.LocalAppData, "Gram", "bin", "Gram.exe")
-            };
+            ];
 
             foreach (string path in paths)
             {
@@ -139,7 +129,7 @@ namespace UnityGram
                 break;
             }
 
-            return results.ToArray();
+            return [.. results];
         }
 
         bool IExternalCodeEditor.TryGetInstallationForPath(string editorPath, out CodeEditor.Installation installation)
@@ -261,37 +251,7 @@ namespace UnityGram
 
         public void OnGUI()
         {
-            EditorGUILayout.LabelField("Generate .csproj files for:");
-            EditorGUI.indentLevel++;
-            SettingsButton(ProjectGenerationFlag.Embedded, "Embedded packages", "", generator);
-            SettingsButton(ProjectGenerationFlag.Local, "Local packages", "", generator);
-            SettingsButton(ProjectGenerationFlag.Registry, "Registry packages", "", generator);
-            SettingsButton(ProjectGenerationFlag.Git, "Git packages", "", generator);
-            SettingsButton(ProjectGenerationFlag.BuiltIn, "Built-in packages", "", generator);
-            SettingsButton(ProjectGenerationFlag.LocalTarBall, "Local tarball", "", generator);
-            SettingsButton(ProjectGenerationFlag.Unknown, "Packages from unknown sources", "", generator);
-            SettingsButton(ProjectGenerationFlag.PlayerAssemblies, "Player projects", "For each player project generate an additional csproj with the name 'project-player.csproj'", generator);
-            RegenerateProjectFiles(generator);
-            EditorGUI.indentLevel--;
-        }
-
-        private static void RegenerateProjectFiles(IGenerator generator)
-        {
-            var rect = EditorGUI.IndentedRect(EditorGUILayout.GetControlRect());
-            rect.width = 252;
-            if (GUI.Button(rect, "Regenerate project files"))
-            {
-                generator.Sync();
-            }
-        }
-
-        private static void SettingsButton(ProjectGenerationFlag preference, string guiMessage, string toolTip, IGenerator generator)
-        {
-            var prevValue = generator.AssemblyNameProvider.ProjectGenerationFlag.HasFlag(preference);
-
-            var newValue = EditorGUILayout.Toggle(new GUIContent(guiMessage, toolTip), prevValue);
-            if (newValue != prevValue)
-                generator.AssemblyNameProvider.ToggleProjectGeneration(preference);
+            EditorGUILayout.LabelField("Unity's MSBuild pipeline generates project files.");
         }
 
         #endregion
